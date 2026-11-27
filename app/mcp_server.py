@@ -9,6 +9,7 @@ from app.database import SessionLocal
 from app.models import User, Client, FollowUp, Payment
 from app.security import serializer
 from itsdangerous import BadSignature, SignatureExpired
+from mcp.server.transport_security import TransportSecuritySettings
 
 
 mcp = MCPServer("ClientFlow")
@@ -513,8 +514,23 @@ def get_dashboard_summary(ctx: Context) -> str:
 # STREAMABLE HTTP
 # --------------------------------------------------
 
+transport_security = TransportSecuritySettings(
+    allowed_hosts=[
+        "clientflow-mpg9.onrender.com",
+        "clientflow-mpg9.onrender.com:*",
+        "localhost:*",
+        "127.0.0.1:*",
+    ],
+    allowed_origins=[
+        "https://clientflow-mpg9.onrender.com",
+        "http://localhost:*",
+        "http://127.0.0.1:*",
+    ],
+)
+
 mcp_app = mcp.streamable_http_app(
     streamable_http_path="/",
     stateless_http=True,
     json_response=True,
+    transport_security=transport_security,
 )
