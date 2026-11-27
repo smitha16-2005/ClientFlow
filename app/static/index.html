@@ -1,0 +1,2186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClientFlow | Freelancer Workspace</title>
+
+<style>
+:root {
+  --bg: #f5f6f7;
+  --surface: #ffffff;
+  --text: #202a35;
+  --muted: #687482;
+  --line: #e5e8eb;
+  --accent: #245b50;
+  --accent-light: #eaf2ef;
+  --danger: #a83d3d;
+  --danger-bg: #faeeee;
+  --warning: #92631c;
+  --warning-bg: #f8f2e7;
+  --sidebar: #182923;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 235px;
+  background: var(--sidebar);
+  color: #fff;
+  padding: 28px 18px;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  padding: 0 12px;
+  margin-bottom: 48px;
+}
+
+.brand span { color: #a9c7b9; }
+
+.nav-label {
+  color: #9eada6;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0 12px;
+  margin: 25px 0 10px;
+}
+
+.nav-item {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #c8d2cd;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 4px;
+  margin: 3px 0;
+}
+
+.nav-item.active,
+.nav-item:hover {
+  background: #2a4038;
+  color: white;
+}
+
+.sidebar-footer {
+  position: sticky;
+  top: calc(100vh - 65px);
+  margin-top: 80px;
+  padding: 15px 12px;
+  color: #aebbb5;
+  font-size: 12px;
+  border-top: 1px solid #34473f;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 68px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 38px;
+}
+
+.topbar small { color: var(--muted); }
+.user-area { color: var(--muted); }
+
+.content {
+  padding: 34px 38px 60px;
+  max-width: 1450px;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+h1 {
+  font-size: 25px;
+  letter-spacing: -0.7px;
+  margin: 0 0 7px;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin: 0;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+  padding: 10px 16px;
+  border-radius: 4px;
+}
+
+.primary:hover { background: #19483f; }
+
+.secondary {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid #d8dde1;
+  padding: 9px 14px;
+  border-radius: 4px;
+}
+
+.secondary:hover { background: #f5f7f7; }
+
+.danger {
+  color: var(--danger);
+  border: 1px solid #ead0d0;
+  background: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.metric,
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.metric { padding: 20px; }
+
+.metric-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.metric-value {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  margin-top: 12px;
+}
+
+.metric-note {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.panel {
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 580px;
+}
+
+th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #eef0f2;
+  vertical-align: middle;
+}
+
+tr:last-child td { border-bottom: 0; }
+
+.status {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.status.warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.status.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 0;
+}
+
+.muted { color: var(--muted); }
+
+.small-btn {
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  padding: 4px;
+}
+
+.small-btn:hover { text-decoration: underline; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 25px 10px;
+  text-align: center;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field { margin-bottom: 15px; }
+
+.field.full { grid-column: 1 / -1; }
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  border: 1px solid #d9dfe3;
+  border-radius: 4px;
+  padding: 11px;
+  outline: none;
+  background: white;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--accent);
+}
+
+.field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 27, 23, .42);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 5;
+}
+
+.modal.open { display: flex; }
+
+.modal-box {
+  background: white;
+  border-radius: 6px;
+  padding: 25px;
+  width: 100%;
+  max-width: 510px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.close {
+  border: 0;
+  background: transparent;
+  font-size: 21px;
+  color: var(--muted);
+}
+
+.notice {
+  color: var(--danger);
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.auth-screen {
+  min-height: 100vh;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.auth-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  width: 100%;
+  max-width: 410px;
+  padding: 30px;
+}
+
+.auth-card h1 {
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.auth-card .field { margin-top: 18px; }
+
+.auth-switch {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.auth-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  padding: 13px 18px;
+  background: #203c32;
+  color: white;
+  border-radius: 4px;
+  display: none;
+  z-index: 10;
+}
+
+.health-score { font-weight: 650; }
+
+@media(max-width: 1000px) {
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 700px) {
+  .layout { display: block; }
+
+  .sidebar {
+    width: 100%;
+    padding: 16px;
+  }
+
+  .brand { margin: 0 0 12px; }
+
+  .nav-label,
+  .sidebar-footer { display: none; }
+
+  .sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .nav-item {
+    width: auto;
+    padding: 9px;
+  }
+
+  .topbar { padding: 0 18px; }
+  .content { padding: 24px 16px; }
+
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric { padding: 15px; }
+  .metric-value { font-size: 21px; }
+  .two-col { grid-template-columns: 1fr; }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUTHENTICATION -->
+
+<section id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <h1 id="authTitle">Welcome to ClientFlow</h1>
+
+    <p class="subtitle" id="authSubtitle">
+      Sign in to manage your client relationships.
+    </p>
+
+    <form id="authForm">
+      <div class="field" id="nameField" style="display:none">
+        <label for="authName">Your name</label>
+        <input id="authName" maxlength="100">
+      </div>
+
+      <div class="field">
+        <label for="authEmail">Email address</label>
+        <input id="authEmail" type="email" required>
+      </div>
+
+      <div class="field">
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" minlength="10" required>
+      </div>
+
+      <button class="primary" id="authSubmit" type="submit" style="width:100%">
+        Sign in
+      </button>
+    </form>
+
+    <div class="auth-switch">
+      <span id="authSwitchText">New to ClientFlow?</span>
+      <button id="authSwitch" type="button">Create an account</button>
+    </div>
+
+    <p class="notice" id="authError"></p>
+  </div>
+</section>
+
+
+<!-- MAIN APPLICATION -->
+
+<div class="layout" id="appLayout" style="display:none">
+
+  <aside class="sidebar">
+    <div class="brand">Client<span>Flow</span></div>
+
+    <div class="nav-label">Workspace</div>
+
+    <nav>
+      <button class="nav-item active" data-view="overview">Overview</button>
+      <button class="nav-item" data-view="clients">Clients</button>
+      <button class="nav-item" data-view="followups">Follow-ups</button>
+      <button class="nav-item" data-view="payments">Payments</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      A workspace for independent work.
+    </div>
+  </aside>
+
+
+  <main class="main">
+
+    <header class="topbar">
+      <small>Freelancer workspace</small>
+
+      <div class="user-area">
+        <span id="userName">Account</span>
+        &nbsp; · &nbsp;
+        <button class="small-btn" id="logoutButton">Sign out</button>
+      </div>
+    </header>
+
+
+    <div class="content">
+
+      <!-- OVERVIEW -->
+
+      <section class="view active" id="overviewView">
+
+        <div class="page-heading">
+          <div>
+            <h1>Overview</h1>
+            <p class="subtitle">A clear picture of your client work.</p>
+          </div>
+
+          <button class="primary" onclick="openModal('clientModal')">
+            Add client
+          </button>
+        </div>
+
+
+        <div class="metrics">
+
+          <div class="metric">
+            <div class="metric-label">Total clients</div>
+            <div class="metric-value" id="totalClients">0</div>
+            <div class="metric-note">Your active client records</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Pending follow-ups</div>
+            <div class="metric-value" id="pendingFollowups">0</div>
+            <div class="metric-note">Draft and scheduled actions</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Revenue at risk</div>
+            <div class="metric-value" id="revenueRisk">₹0</div>
+            <div class="metric-note">Payments currently marked pending</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Paid revenue</div>
+            <div class="metric-value" id="paidRevenue">₹0</div>
+            <div class="metric-note">Payments marked paid</div>
+          </div>
+
+        </div>
+
+
+        <div class="panel">
+
+          <div class="panel-heading">
+            <h2>Client health</h2>
+            <span class="muted">Based on recorded activity</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Score</th>
+                  <th>Assessment</th>
+                </tr>
+              </thead>
+
+              <tbody id="healthTable"></tbody>
+            </table>
+          </div>
+
+        </div>
+
+
+        <div class="two-col">
+
+          <div class="panel">
+            <div class="panel-heading">
+              <h2>Upcoming follow-ups</h2>
+            </div>
+
+            <div id="upcomingList" class="empty">
+              No follow-ups yet.
+            </div>
+          </div>
+
+
+          <div class="panel">
+            <div class="panel-heading">
+              <h2>Overdue follow-ups</h2>
+            </div>
+
+            <div id="overdueList" class="empty">
+              No overdue follow-ups.
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- CLIENTS -->
+
+      <section class="view" id="clientsView">
+
+        <div class="page-heading">
+          <div>
+            <h1>Clients</h1>
+            <p class="subtitle">Manage your client relationships.</p>
+          </div>
+
+          <button class="primary" onclick="openModal('clientModal')">
+            Add client
+          </button>
+        </div>
+
+
+        <div class="panel">
+
+          <div class="panel-heading">
+            <h2>All clients</h2>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Company</th>
+                  <th>Email</th>
+                  <th>Added</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="clientsTable"></tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- FOLLOW-UPS -->
+
+      <section class="view" id="followupsView">
+
+        <div class="page-heading">
+          <div>
+            <h1>Follow-ups</h1>
+            <p class="subtitle">
+              Prepare and track your next client conversations.
+            </p>
+          </div>
+
+          <!-- FIX: ADD FOLLOW-UP BUTTON -->
+
+          <button class="primary" onclick="newFollowup()">
+            Add follow-up
+          </button>
+
+        </div>
+
+
+        <div class="panel">
+
+          <div class="panel-heading">
+            <h2>All follow-ups</h2>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Title</th>
+                  <th>Due date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="followupsTable"></tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- PAYMENTS -->
+
+      <section class="view" id="paymentsView">
+
+        <div class="page-heading">
+          <div>
+            <h1>Payments</h1>
+            <p class="subtitle">
+              Keep track of outstanding and received payments.
+            </p>
+          </div>
+
+          <!-- FIX: ADD PAYMENT BUTTON -->
+
+          <button class="primary" onclick="newPayment()">
+            Add payment
+          </button>
+
+        </div>
+
+
+        <div class="panel">
+
+          <div class="panel-heading">
+            <h2>Payment records</h2>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Description</th>
+                  <th>Amount</th>
+                  <th>Due date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="paymentsTable"></tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+</div>
+
+
+<!-- ADD CLIENT MODAL -->
+
+<div class="modal" id="clientModal">
+
+  <div class="modal-box">
+
+    <div class="modal-title">
+      <h2>Add a client</h2>
+      <button class="close" onclick="closeModal('clientModal')">×</button>
+    </div>
+
+    <form id="clientForm">
+
+      <div class="field">
+        <label for="clientName">Client name</label>
+        <input id="clientName" required maxlength="150">
+      </div>
+
+      <div class="field">
+        <label for="clientCompany">Company</label>
+        <input id="clientCompany" maxlength="150">
+      </div>
+
+      <div class="field">
+        <label for="clientEmail">Email</label>
+        <input id="clientEmail" type="email">
+      </div>
+
+      <div class="field">
+        <label for="clientNotes">Notes</label>
+        <textarea id="clientNotes" maxlength="5000"></textarea>
+      </div>
+
+      <button class="primary" type="submit">Save client</button>
+
+      <p class="notice" id="clientError"></p>
+
+    </form>
+  </div>
+</div>
+
+
+<!-- FOLLOW-UP MODAL -->
+
+<div class="modal" id="followupModal">
+
+  <div class="modal-box">
+
+    <div class="modal-title">
+      <h2 id="followupModalTitle">New follow-up</h2>
+      <button class="close" onclick="closeModal('followupModal')">×</button>
+    </div>
+
+    <form id="followupForm">
+
+      <input type="hidden" id="followupClientId">
+      <input type="hidden" id="followupId">
+
+      <div class="field" id="followupClientField">
+        <label for="followupClient">Client</label>
+        <select id="followupClient" required></select>
+      </div>
+
+      <div class="field">
+        <label for="followupTitle">Title</label>
+        <input id="followupTitle" required maxlength="200">
+      </div>
+
+      <div class="field">
+        <label for="followupMessage">Message draft</label>
+        <textarea id="followupMessage" required maxlength="10000"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="followupDue">Due date and time</label>
+        <input id="followupDue" type="datetime-local" required>
+      </div>
+
+      <button class="primary" type="submit">Save follow-up</button>
+
+      <p class="notice" id="followupError"></p>
+
+    </form>
+  </div>
+</div>
+
+
+<!-- PAYMENT MODAL -->
+
+<div class="modal" id="paymentModal">
+
+  <div class="modal-box">
+
+    <div class="modal-title">
+      <h2>Record a payment</h2>
+      <button class="close" onclick="closeModal('paymentModal')">×</button>
+    </div>
+
+    <form id="paymentForm">
+
+      <div class="field">
+        <label for="paymentClient">Client</label>
+        <select id="paymentClient" required></select>
+      </div>
+
+      <div class="field">
+        <label for="paymentDescription">Description</label>
+        <input id="paymentDescription" required maxlength="200">
+      </div>
+
+      <div class="field">
+        <label for="paymentAmount">Amount (INR)</label>
+        <input
+          id="paymentAmount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="paymentDue">Due date</label>
+        <input id="paymentDue" type="datetime-local">
+      </div>
+
+      <button class="primary" type="submit">Save payment</button>
+
+      <p class="notice" id="paymentError"></p>
+
+    </form>
+  </div>
+</div>
+
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+const API = "";
+
+let token = localStorage.getItem("clientflow_token");
+let currentUser = null;
+
+let clients = [];
+let followups = [];
+let payments = [];
+
+let registerMode = false;
+
+const $ = id => document.getElementById(id);
+
+
+// --------------------------------
+// HELPERS
+// --------------------------------
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+
+function money(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0
+  }).format(Number(value || 0));
+}
+
+
+function dateText(value) {
+  if (!value) return "Not set";
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? "Not set"
+    : date.toLocaleString();
+}
+
+
+// Convert a date to the local datetime-local input format.
+
+function toLocalDateTime(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  const offset = date.getTimezoneOffset() * 60000;
+
+  return new Date(date.getTime() - offset)
+    .toISOString()
+    .slice(0, 16);
+}
+
+
+// Convert a datetime-local value into ISO format safely.
+
+function toISODate(value) {
+  if (!value) {
+    throw new Error("Please select a valid date and time.");
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    throw new Error("Please enter a valid date and time.");
+  }
+
+  return date.toISOString();
+}
+
+
+function showToast(message) {
+  const toast = $("toast");
+
+  toast.textContent = message;
+  toast.style.display = "block";
+
+  setTimeout(() => {
+    toast.style.display = "none";
+  }, 2800);
+}
+
+
+function openModal(id) {
+  $(id).classList.add("open");
+}
+
+
+function closeModal(id) {
+  $(id).classList.remove("open");
+}
+
+
+// --------------------------------
+// API REQUEST HANDLER
+// --------------------------------
+
+async function request(path, options = {}) {
+
+  const headers = {
+    ...(options.headers || {})
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  if (options.body) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const response = await fetch(API + path, {
+    ...options,
+    headers
+  });
+
+
+  if (response.status === 401) {
+    logout();
+
+    throw new Error(
+      "Your session expired. Please sign in again."
+    );
+  }
+
+
+  const data = await response.json().catch(() => ({}));
+
+
+  if (!response.ok) {
+    throw new Error(
+      data.detail || "Something went wrong."
+    );
+  }
+
+  return data;
+}
+
+
+// --------------------------------
+// AUTHENTICATION
+// --------------------------------
+
+function showAuth() {
+  $("authScreen").style.display = "flex";
+  $("appLayout").style.display = "none";
+}
+
+
+function showApp() {
+  $("authScreen").style.display = "none";
+  $("appLayout").style.display = "flex";
+}
+
+
+function logout() {
+  token = null;
+  currentUser = null;
+
+  clients = [];
+  followups = [];
+  payments = [];
+
+  localStorage.removeItem("clientflow_token");
+
+  showAuth();
+}
+
+
+$("authSwitch").addEventListener("click", () => {
+
+  registerMode = !registerMode;
+
+  $("nameField").style.display =
+    registerMode ? "block" : "none";
+
+  $("authTitle").textContent =
+    registerMode
+      ? "Create your account"
+      : "Welcome to ClientFlow";
+
+  $("authSubtitle").textContent =
+    registerMode
+      ? "Set up your freelancer workspace."
+      : "Sign in to manage your client relationships.";
+
+  $("authSubmit").textContent =
+    registerMode ? "Create account" : "Sign in";
+
+  $("authSwitchText").textContent =
+    registerMode
+      ? "Already have an account?"
+      : "New to ClientFlow?";
+
+  $("authSwitch").textContent =
+    registerMode ? "Sign in" : "Create an account";
+
+  $("authError").textContent = "";
+});
+
+
+$("authForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  $("authError").textContent = "";
+
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+
+
+  try {
+
+    if (registerMode) {
+
+      const name = $("authName").value.trim();
+
+      if (!name) {
+        throw new Error("Please enter your name.");
+      }
+
+      await request("/auth/register", {
+        method: "POST",
+
+        body: JSON.stringify({
+          name,
+          email,
+          password
+        })
+      });
+    }
+
+
+    const data = await request("/auth/login", {
+      method: "POST",
+
+      body: JSON.stringify({
+        email,
+        password
+      })
+    });
+
+
+    if (!data.access_token) {
+      throw new Error("Login did not return an access token.");
+    }
+
+
+    token = data.access_token;
+
+    localStorage.setItem(
+      "clientflow_token",
+      token
+    );
+
+    await initializeApp();
+
+  } catch (error) {
+
+    $("authError").textContent = error.message;
+
+  }
+
+});
+
+
+$("logoutButton").addEventListener("click", logout);
+
+
+// --------------------------------
+// NAVIGATION
+// --------------------------------
+
+document.querySelectorAll(".nav-item").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+
+    document.querySelectorAll(".view").forEach(view => {
+      view.classList.remove("active");
+    });
+
+
+    const view = $(button.dataset.view + "View");
+
+    if (view) {
+      view.classList.add("active");
+    }
+
+  });
+
+});
+
+
+// --------------------------------
+// INITIALIZE APPLICATION
+// --------------------------------
+
+async function initializeApp() {
+
+  try {
+
+    currentUser = await request("/auth/me");
+
+    $("userName").textContent =
+      currentUser.name || "Account";
+
+    showApp();
+
+    await refreshData();
+
+  } catch (error) {
+
+    console.error("Application initialization failed:", error);
+
+    logout();
+
+  }
+
+}
+
+
+// --------------------------------
+// REFRESH ALL DATA
+// --------------------------------
+
+async function refreshData() {
+
+  const [
+    dashboard,
+    clientData,
+    followupData,
+    paymentData
+  ] = await Promise.all([
+
+    request("/dashboard"),
+
+    request("/clients"),
+
+    request("/followups"),
+
+    request("/payments")
+
+  ]);
+
+
+  clients = Array.isArray(clientData)
+    ? clientData
+    : [];
+
+  followups = Array.isArray(followupData)
+    ? followupData
+    : [];
+
+  payments = Array.isArray(paymentData)
+    ? paymentData
+    : [];
+
+
+  renderDashboard(dashboard);
+
+  renderClients();
+
+  renderFollowups();
+
+  renderPayments();
+
+  populateClientSelects();
+
+}
+
+
+// --------------------------------
+// DASHBOARD
+// --------------------------------
+
+function renderDashboard(data) {
+
+  $("totalClients").textContent =
+    data.total_clients ?? 0;
+
+  $("pendingFollowups").textContent =
+    data.pending_followups ?? 0;
+
+  $("revenueRisk").textContent =
+    money(data.revenue_at_risk);
+
+  $("paidRevenue").textContent =
+    money(data.paid_revenue);
+
+
+  const healthScores = Array.isArray(data.health_scores)
+    ? data.health_scores
+    : [];
+
+
+  $("healthTable").innerHTML = healthScores.length
+
+    ? healthScores.map(item => `
+
+      <tr>
+
+        <td>
+          ${escapeHTML(item.client_name)}
+        </td>
+
+        <td class="health-score">
+          ${
+            item.score === null || item.score === undefined
+              ? "—"
+              : escapeHTML(item.score) + "/100"
+          }
+        </td>
+
+        <td>
+          ${escapeHTML(item.status)}
+        </td>
+
+      </tr>
+
+    `).join("")
+
+    : `
+      <tr>
+        <td colspan="3" class="empty">
+          No client activity to assess yet.
+        </td>
+      </tr>
+    `;
+
+
+  const now = new Date();
+
+
+  const upcoming = followups.filter(f => {
+
+    const due = new Date(f.due_date);
+
+    return (
+      ["draft", "scheduled"].includes(f.status) &&
+      !Number.isNaN(due.getTime()) &&
+      due >= now
+    );
+
+  }).slice(0, 5);
+
+
+  const overdue = followups.filter(f => {
+
+    const due = new Date(f.due_date);
+
+    return (
+      ["draft", "scheduled"].includes(f.status) &&
+      !Number.isNaN(due.getTime()) &&
+      due < now
+    );
+
+  }).slice(0, 5);
+
+
+  $("upcomingList").innerHTML = upcoming.length
+
+    ? upcoming.map(f => `
+
+      <p>
+        <strong>${escapeHTML(f.title)}</strong>
+        <br>
+
+        <span class="muted">
+          ${escapeHTML(f.client_name)}
+          ·
+          ${dateText(f.due_date)}
+        </span>
+      </p>
+
+    `).join("")
+
+    : `
+      <div class="empty">
+        No upcoming follow-ups.
+      </div>
+    `;
+
+
+  $("overdueList").innerHTML = overdue.length
+
+    ? overdue.map(f => `
+
+      <p>
+        <strong>${escapeHTML(f.title)}</strong>
+        <br>
+
+        <span class="muted">
+          ${escapeHTML(f.client_name)}
+          ·
+          ${dateText(f.due_date)}
+        </span>
+      </p>
+
+    `).join("")
+
+    : `
+      <div class="empty">
+        No overdue follow-ups.
+      </div>
+    `;
+
+}
+
+
+// --------------------------------
+// CLIENTS
+// --------------------------------
+
+function renderClients() {
+
+  $("clientsTable").innerHTML = clients.length
+
+    ? clients.map(c => `
+
+      <tr>
+
+        <td>
+          <strong>${escapeHTML(c.name)}</strong>
+        </td>
+
+        <td>
+          ${escapeHTML(c.company || "—")}
+        </td>
+
+        <td>
+          ${escapeHTML(c.email || "—")}
+        </td>
+
+        <td>
+          ${dateText(c.created_at)}
+        </td>
+
+        <td>
+
+          <button
+            class="small-btn"
+            onclick="newFollowup(${Number(c.id)})"
+          >
+            Follow-up
+          </button>
+
+          <button
+            class="small-btn"
+            onclick="newPayment(${Number(c.id)})"
+          >
+            Payment
+          </button>
+
+          <button
+            class="small-btn"
+            onclick="deleteClient(${Number(c.id)})"
+          >
+            Delete
+          </button>
+
+        </td>
+
+      </tr>
+
+    `).join("")
+
+    : `
+      <tr>
+        <td colspan="5" class="empty">
+          No clients added yet.
+        </td>
+      </tr>
+    `;
+
+}
+
+
+// --------------------------------
+// FOLLOW-UPS
+// --------------------------------
+
+function renderFollowups() {
+
+  $("followupsTable").innerHTML = followups.length
+
+    ? followups.map(f => `
+
+      <tr>
+
+        <td>
+          ${escapeHTML(f.client_name)}
+        </td>
+
+        <td>
+          ${escapeHTML(f.title)}
+        </td>
+
+        <td>
+          ${dateText(f.due_date)}
+        </td>
+
+        <td>
+
+          <span class="status ${
+            f.status === "completed"
+              ? ""
+              : f.status === "cancelled"
+                ? "danger"
+                : "warning"
+          }">
+
+            ${escapeHTML(f.status)}
+
+          </span>
+
+        </td>
+
+        <td>
+
+          <button
+            class="small-btn"
+            onclick="editFollowup(${Number(f.id)})"
+          >
+            Edit
+          </button>
+
+          ${
+            f.status !== "completed"
+              ? `
+                <button
+                  class="small-btn"
+                  onclick="completeFollowup(${Number(f.id)})"
+                >
+                  Complete
+                </button>
+              `
+              : ""
+          }
+
+        </td>
+
+      </tr>
+
+    `).join("")
+
+    : `
+      <tr>
+        <td colspan="5" class="empty">
+          No follow-ups created yet.
+        </td>
+      </tr>
+    `;
+
+}
+
+
+// --------------------------------
+// PAYMENTS
+// --------------------------------
+
+function renderPayments() {
+
+  $("paymentsTable").innerHTML = payments.length
+
+    ? payments.map(p => `
+
+      <tr>
+
+        <td>
+          ${escapeHTML(p.client_name)}
+        </td>
+
+        <td>
+          ${escapeHTML(p.description)}
+        </td>
+
+        <td>
+          ${money(p.amount)}
+        </td>
+
+        <td>
+          ${dateText(p.due_date)}
+        </td>
+
+        <td>
+
+          <span class="status ${
+            p.status === "paid" ? "" : "warning"
+          }">
+
+            ${escapeHTML(p.status)}
+
+          </span>
+
+        </td>
+
+        <td>
+
+          ${
+            p.status === "pending"
+              ? `
+                <button
+                  class="small-btn"
+                  onclick="markPaid(${Number(p.id)})"
+                >
+                  Mark paid
+                </button>
+              `
+              : "—"
+          }
+
+        </td>
+
+      </tr>
+
+    `).join("")
+
+    : `
+      <tr>
+        <td colspan="6" class="empty">
+          No payment records yet.
+        </td>
+      </tr>
+    `;
+
+}
+
+
+// --------------------------------
+// CLIENT DROPDOWNS
+// --------------------------------
+
+function populateClientSelects() {
+
+  const options = clients.map(c => `
+
+    <option value="${Number(c.id)}">
+      ${escapeHTML(c.name)}
+    </option>
+
+  `).join("");
+
+
+  $("followupClient").innerHTML =
+    `<option value="">Select a client</option>${options}`;
+
+  $("paymentClient").innerHTML =
+    `<option value="">Select a client</option>${options}`;
+
+}
+
+
+// --------------------------------
+// CREATE CLIENT
+// --------------------------------
+
+$("clientForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  $("clientError").textContent = "";
+
+
+  try {
+
+    const name = $("clientName").value.trim();
+
+    if (!name) {
+      throw new Error("Client name is required.");
+    }
+
+
+    await request("/clients", {
+
+      method: "POST",
+
+      body: JSON.stringify({
+
+        name,
+
+        company:
+          $("clientCompany").value.trim() || null,
+
+        email:
+          $("clientEmail").value.trim() || null,
+
+        notes:
+          $("clientNotes").value.trim() || null
+
+      })
+
+    });
+
+
+    $("clientForm").reset();
+
+    closeModal("clientModal");
+
+    await refreshData();
+
+    showToast("Client added.");
+
+  } catch (error) {
+
+    $("clientError").textContent = error.message;
+
+  }
+
+});
+
+
+// --------------------------------
+// DELETE CLIENT
+// --------------------------------
+
+async function deleteClient(id) {
+
+  if (!confirm(
+    "Delete this client and their associated records?"
+  )) {
+    return;
+  }
+
+
+  try {
+
+    await request("/clients/" + id, {
+      method: "DELETE"
+    });
+
+    await refreshData();
+
+    showToast("Client deleted.");
+
+  } catch (error) {
+
+    showToast(error.message);
+
+  }
+
+}
+
+
+// --------------------------------
+// CREATE FOLLOW-UP
+// --------------------------------
+
+function newFollowup(clientId = null) {
+
+  $("followupError").textContent = "";
+
+
+  if (!clients.length) {
+
+    showToast("Add a client before creating a follow-up.");
+
+    return;
+
+  }
+
+
+  $("followupForm").reset();
+
+  $("followupId").value = "";
+
+  $("followupClientId").value = "";
+
+  $("followupClientField").style.display = "block";
+
+  $("followupModalTitle").textContent = "New follow-up";
+
+
+  populateClientSelects();
+
+
+  if (clientId !== null) {
+
+    $("followupClient").value = String(clientId);
+
+  }
+
+
+  openModal("followupModal");
+
+}
+
+
+// --------------------------------
+// EDIT FOLLOW-UP
+// --------------------------------
+
+function editFollowup(id) {
+
+  const f = followups.find(item => item.id === id);
+
+  if (!f) {
+    showToast("Follow-up not found.");
+    return;
+  }
+
+
+  $("followupError").textContent = "";
+
+  $("followupId").value = f.id;
+
+  $("followupClient").value = f.client_id;
+
+  $("followupClientField").style.display = "none";
+
+  $("followupModalTitle").textContent = "Edit follow-up";
+
+  $("followupTitle").value = f.title || "";
+
+  $("followupMessage").value = f.message || "";
+
+  $("followupDue").value = toLocalDateTime(f.due_date);
+
+
+  openModal("followupModal");
+
+}
+
+
+// --------------------------------
+// SAVE FOLLOW-UP
+// --------------------------------
+
+$("followupForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  $("followupError").textContent = "";
+
+
+  try {
+
+    const id = $("followupId").value;
+
+    const title = $("followupTitle").value.trim();
+
+    const message = $("followupMessage").value.trim();
+
+
+    if (!title) {
+      throw new Error("Follow-up title is required.");
+    }
+
+    if (!message) {
+      throw new Error("Please enter a message draft.");
+    }
+
+
+    const dueDate = toISODate(
+      $("followupDue").value
+    );
+
+
+    if (id) {
+
+      await request("/followups/" + id, {
+
+        method: "PUT",
+
+        body: JSON.stringify({
+
+          title,
+
+          message,
+
+          due_date: dueDate
+
+        })
+
+      });
+
+    } else {
+
+      const clientId = $("followupClient").value;
+
+      if (!clientId) {
+        throw new Error("Please select a client.");
+      }
+
+
+      await request(
+        "/clients/" + encodeURIComponent(clientId) + "/followups",
+        {
+
+          method: "POST",
+
+          body: JSON.stringify({
+
+            title,
+
+            message,
+
+            due_date: dueDate
+
+          })
+
+        }
+      );
+
+    }
+
+
+    closeModal("followupModal");
+
+    await refreshData();
+
+    showToast("Follow-up saved.");
+
+  } catch (error) {
+
+    $("followupError").textContent = error.message;
+
+  }
+
+});
+
+
+// --------------------------------
+// COMPLETE FOLLOW-UP
+// --------------------------------
+
+async function completeFollowup(id) {
+
+  try {
+
+    await request("/followups/" + id, {
+
+      method: "PUT",
+
+      body: JSON.stringify({
+        status: "completed"
+      })
+
+    });
+
+
+    await refreshData();
+
+    showToast("Follow-up completed.");
+
+  } catch (error) {
+
+    showToast(error.message);
+
+  }
+
+}
+
+
+// --------------------------------
+// CREATE PAYMENT
+// --------------------------------
+
+function newPayment(clientId = null) {
+
+  $("paymentError").textContent = "";
+
+
+  if (!clients.length) {
+
+    showToast("Add a client before recording a payment.");
+
+    return;
+
+  }
+
+
+  $("paymentForm").reset();
+
+  populateClientSelects();
+
+
+  if (clientId !== null) {
+
+    $("paymentClient").value = String(clientId);
+
+  }
+
+
+  openModal("paymentModal");
+
+}
+
+
+// --------------------------------
+// SAVE PAYMENT
+// --------------------------------
+
+$("paymentForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  $("paymentError").textContent = "";
+
+
+  try {
+
+    const clientId = $("paymentClient").value;
+
+    const description =
+      $("paymentDescription").value.trim();
+
+    const amount =
+      Number($("paymentAmount").value);
+
+    const due = $("paymentDue").value;
+
+
+    if (!clientId) {
+      throw new Error("Please select a client.");
+    }
+
+    if (!description) {
+      throw new Error("Payment description is required.");
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new Error("Enter a valid payment amount.");
+    }
+
+
+    const dueDate = due
+      ? toISODate(due)
+      : null;
+
+
+    await request(
+      "/clients/" + encodeURIComponent(clientId) + "/payments",
+      {
+
+        method: "POST",
+
+        body: JSON.stringify({
+
+          description,
+
+          amount,
+
+          due_date: dueDate
+
+        })
+
+      }
+    );
+
+
+    closeModal("paymentModal");
+
+    await refreshData();
+
+    showToast("Payment record saved.");
+
+  } catch (error) {
+
+    $("paymentError").textContent = error.message;
+
+  }
+
+});
+
+
+// --------------------------------
+// MARK PAYMENT AS PAID
+// --------------------------------
+
+async function markPaid(id) {
+
+  try {
+
+    await request(
+      "/payments/" + id + "/mark-paid",
+      {
+        method: "PUT"
+      }
+    );
+
+
+    await refreshData();
+
+    showToast("Payment marked as paid.");
+
+  } catch (error) {
+
+    showToast(error.message);
+
+  }
+
+}
+
+
+// --------------------------------
+// CLOSE MODALS ON BACKDROP CLICK
+// --------------------------------
+
+document.querySelectorAll(".modal").forEach(modal => {
+
+  modal.addEventListener("click", event => {
+
+    if (event.target === modal) {
+      modal.classList.remove("open");
+    }
+
+  });
+
+});
+
+
+// --------------------------------
+// APPLICATION START
+// --------------------------------
+
+async function start() {
+
+  if (token) {
+
+    await initializeApp();
+
+  } else {
+
+    showAuth();
+
+  }
+
+}
+
+
+start();
+
+</script>
+
+</body>
+</html>
