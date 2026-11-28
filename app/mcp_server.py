@@ -1,15 +1,19 @@
 
 import json
+import os
+import hmac
+
 from datetime import datetime
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
+from mcp.server.transport_security import TransportSecuritySettings
 
 from app.database import SessionLocal
 from app.models import User, Client, FollowUp, Payment
 from app.security import serializer
+
 from itsdangerous import BadSignature, SignatureExpired
-from mcp.server.transport_security import TransportSecuritySettings
 
 
 mcp = MCPServer("ClientFlow")
@@ -23,26 +27,50 @@ TOKEN_MAX_AGE = 60 * 60 * 24
 
 def get_authenticated_user(ctx: Context, db):
     headers = ctx.headers or {}
-
     authorization = headers.get("authorization", "")
 
     if not authorization.lower().startswith("bearer "):
-        raise ValueError(
-            "Authentication required. Provide a valid ClientFlow login token."
-        )
+        raise ValueError("Authentication required.")
 
     token = authorization[7:].strip()
 
+    # 1. Permanent MCP API key authentication
+    configured_api_key = os.getenv("MCP_API_KEY")
+
+    if configured_api_key and hmac.compare_digest(
+        token, configured_api_key
+    ):
+        account_email = os.getenv("MCP_USER_EMAIL")
+
+        if not account_email:
+            raise ValueError("MCP_USER_EMAIL is not configured.")
+
+        user = db.query(User).filter(
+            User.email == account_email.strip().lower()
+        ).first()
+
+        if not user:
+            raise ValueError("Configured ClientFlow account not found.")
+
+        return user
+
+    # 2. Existing 24-hour login-token authentication
     try:
-        payload = serializer.loads(token, max_age=TOKEN_MAX_AGE)
+        payload = serializer.loads(
+            token,
+            max_age=TOKEN_MAX_AGE
+        )
         user_id = payload.get("user_id")
+
     except (BadSignature, SignatureExpired):
-        raise ValueError("Invalid or expired ClientFlow login token.")
+        raise ValueError("Invalid or expired authentication token.")
 
     if user_id is None:
         raise ValueError("Invalid login token.")
 
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(
+        User.id == user_id
+    ).first()
 
     if not user:
         raise ValueError("ClientFlow account not found.")
@@ -50,13 +78,19 @@ def get_authenticated_user(ctx: Context, db):
     return user
 
 
+# --------------------------------------------------
+# HELPERS
+# --------------------------------------------------
+
 def serialize_datetime(value):
     return value.isoformat() if value else None
 
 
 def parse_datetime(value: str):
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return datetime.fromisoformat(
+            value.replace("Z", "+00:00")
+        )
     except (ValueError, AttributeError):
         raise ValueError(
             "Invalid date. Use ISO 8601 format, e.g. 2026-12-01T10:00:00."
@@ -158,7 +192,7 @@ def create_followup(
     due_date: str,
     ctx: Context = None,
 ) -> str:
-    """Save a follow-up draft for one of the authenticated freelancer's clients. This does not send an email."""
+    """Save a follow-up draft. This does not send an email."""
 
     if ctx is None:
         raise ValueError("Authentication context missing.")
