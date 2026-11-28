@@ -26,31 +26,62 @@ TOKEN_MAX_AGE = 60 * 60 * 24
 # --------------------------------------------------
 
 def get_authenticated_user(ctx: Context, db):
-    headers = ctx.headers or {}
+    # Read incoming HTTP headers safely
+    raw_headers = ctx.headers or {}
+
+    headers = {
+        str(key).lower(): str(value)
+        for key, value in raw_headers.items()
+    }
+
     authorization = headers.get("authorization", "")
 
-    if not authorization.lower().startswith("bearer "):
-        raise ValueError("Authentication required.")
+    # Safe diagnostic logging - NEVER print credentials
+    configured_api_key = os.getenv("MCP_API_KEY")
+    account_email = os.getenv("MCP_USER_EMAIL")
 
-    token = authorization[7:].strip()
+    token = ""
+
+    if authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+
+    key_matches = bool(
+        configured_api_key
+        and token
+        and hmac.compare_digest(token, configured_api_key)
+    )
+
+    print("MCP AUTH DEBUG:", {
+        "headers_received": sorted(headers.keys()),
+        "authorization_present": bool(authorization),
+        "bearer_present": bool(token),
+        "api_key_configured": bool(configured_api_key),
+        "key_matches": key_matches,
+        "user_email_configured": bool(account_email),
+    })
+
+    if not token:
+        raise ValueError(
+            "Authorization Bearer header is missing. "
+            "Check the Claude connector request headers."
+        )
 
     # 1. Permanent MCP API key authentication
-    configured_api_key = os.getenv("MCP_API_KEY")
-
-    if configured_api_key and hmac.compare_digest(
-        token, configured_api_key
-    ):
-        account_email = os.getenv("MCP_USER_EMAIL")
+    if key_matches:
 
         if not account_email:
-            raise ValueError("MCP_USER_EMAIL is not configured.")
+            raise ValueError(
+                "MCP_USER_EMAIL is not configured."
+            )
 
         user = db.query(User).filter(
             User.email == account_email.strip().lower()
         ).first()
 
         if not user:
-            raise ValueError("Configured ClientFlow account not found.")
+            raise ValueError(
+                "Configured ClientFlow account not found."
+            )
 
         return user
 
@@ -60,10 +91,13 @@ def get_authenticated_user(ctx: Context, db):
             token,
             max_age=TOKEN_MAX_AGE
         )
+
         user_id = payload.get("user_id")
 
     except (BadSignature, SignatureExpired):
-        raise ValueError("Invalid or expired authentication token.")
+        raise ValueError(
+            "Invalid or expired authentication token."
+        )
 
     if user_id is None:
         raise ValueError("Invalid login token.")
@@ -93,7 +127,8 @@ def parse_datetime(value: str):
         )
     except (ValueError, AttributeError):
         raise ValueError(
-            "Invalid date. Use ISO 8601 format, e.g. 2026-12-01T10:00:00."
+            "Invalid date. Use ISO 8601 format, "
+            "e.g. 2026-12-01T10:00:00."
         )
 
 
@@ -350,7 +385,9 @@ def create_payment(
         raise ValueError("Authentication context missing.")
 
     if amount <= 0 or amount > 1000000000:
-        raise ValueError("Payment amount must be greater than zero.")
+        raise ValueError(
+            "Payment amount must be greater than zero."
+        )
 
     if not description.strip():
         raise ValueError("Payment description is required.")
